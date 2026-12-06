@@ -68,6 +68,22 @@ test("dodanie pojazdu ciężarowego przez formularz", async ({ page }) => {
   await expect(page.getByRole("heading", { name: plate })).toBeVisible();
 });
 
+test("edycja pojazdu w formularzu zapisuje zmiany i pokazuje powiadomienie", async ({ page, request }) => {
+  const v = await createVehicle(request);
+  await page.goto(`/pojazdy/${v.id}/edytuj`);
+  await hydrated(page);
+  await page.getByRole("textbox", { name: "Marka", exact: true }).fill("Iveco");
+  await page.getByLabel("Przebieg (km)").fill("150000");
+  await page.getByRole("button", { name: "Zapisz zmiany" }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/pojazdy/${v.id}$`));
+  await expect(page.getByRole("status").filter({ hasText: "Zapisano zmiany" })).toBeVisible();
+  await expect(page.getByText("Iveco", { exact: true })).toBeVisible();
+  const after = await (await request.get(`/api/vehicles/${v.id}`)).json();
+  expect(after.make).toBe("Iveco");
+  expect(after.mileage).toBe(150000);
+});
+
 test("pełny przepływ zlecenia: nowe → przydział → w trasie → dostarczone", async ({ page, request }) => {
   const v = await createVehicle(request);
   const d = await createDriver(request);

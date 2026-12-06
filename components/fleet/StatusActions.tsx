@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { notify } from "./Toaster";
 import { ConfirmDialog, buttonClass, primaryButtonClass } from "./primitives";
+
+const MESSAGES: Record<string, string> = {
+  w_trasie: "Zlecenie wyjechało w trasę",
+  dostarczone: "Zlecenie dostarczone",
+  anulowane: "Zlecenie anulowane",
+  nowe: "Zlecenie otwarte ponownie",
+};
 
 // Dispatcher's one-click workflow for an order: assign -> depart -> deliver (or cancel).
 export default function StatusActions({ id, status }: { id: number; status: string }) {
@@ -21,6 +29,7 @@ export default function StatusActions({ id, status }: { id: number; status: stri
       body: JSON.stringify({ status: next }),
     });
     if (r.ok) {
+      notify(MESSAGES[next] ?? "Zapisano");
       setConfirmCancel(false);
       router.refresh();
     } else {

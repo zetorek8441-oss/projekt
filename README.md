@@ -22,6 +22,23 @@ Projekt zaliczeniowy — Frameworki programowania, Informatyka I stopnia, sem. V
 | **Przebieg liczy się sam** | Po oznaczeniu zlecenia jako dostarczone dystans dolicza się do przebiegu pojazdu. |
 | **Pojazdy i kierowcy** | Rejestr z terminami dokumentów (kolor i licznik dni, gdy zostało ≤ 30 dni lub po terminie), wyszukiwaniem, filtrem statusu, historią zleceń. |
 | **Bezpieczne usuwanie** | Potwierdzenie w oknie dialogowym. Pojazd lub kierowca z aktywnym zleceniem nie da się usunąć. |
+| **Powiadomienia** | Krótki komunikat w rogu ekranu po zapisie („Zapisano”), usunięciu i zmianie statusu zlecenia. |
+
+### Strony aplikacji
+
+| Adres | Co pokazuje |
+|---|---|
+| `/` | **Pulpit dyspozytora:** liczniki (do przydzielenia, w trasie, wolne zestawy, przychód), listy zleceń do przydzielenia / w trasie / najbliższych wyjazdów oraz dokumenty wygasające w 30 dni. |
+| `/zlecenia` | Lista zleceń z wyszukiwaniem, filtrem statusu i stronicowaniem. |
+| `/zlecenia/nowy` | Formularz nowego zlecenia (klient, ładunek, załadunek, rozładunek, rozliczenie, przydział). |
+| `/zlecenia/[id]` | **Strona dynamiczna:** szczegóły zlecenia, przyciski przepływu (wyjazd, dostarczone, anuluj), edycja i usuwanie. |
+| `/zlecenia/[id]/edytuj` | Edycja zlecenia i zmiana przydziału pojazdu oraz kierowcy. |
+| `/pojazdy`, `/pojazdy/nowy` | Lista pojazdów (wyszukiwanie, filtr stanu) i formularz nowego pojazdu. |
+| `/pojazdy/[id]`, `/pojazdy/[id]/edytuj` | Karta pojazdu z terminami dokumentów i historią zleceń oraz edycja. |
+| `/kierowcy`, `/kierowcy/nowy` | Lista kierowców (wyszukiwanie, filtr dostępności) i formularz nowego kierowcy. |
+| `/kierowcy/[id]`, `/kierowcy/[id]/edytuj` | Karta kierowcy z terminami dokumentów i historią zleceń oraz edycja. |
+
+Wszystkie listy, formularze i strony szczegółów używają tych samych komponentów (`ResourceList`, `ResourceForm`, strona `[res]/[id]`), sterowanych definicją pól z `lib/schema.ts`. Każda lista ma stany ładowania (szkielety), pusty i błędu.
 
 ### Zrzuty ekranu
 
@@ -77,16 +94,17 @@ npx playwright install chromium
 npm test
 ```
 
-8 testów (Chromium, osobna baza `data/e2e.db`, port 3100):
+9 testów (Chromium, osobna baza `data/e2e.db`, port 3100):
 
 1. Pulpit pokazuje zlecenia do przydzielenia i alerty dokumentów.
 2. Lista zleceń: wyszukiwanie i filtr statusu.
 3. Dodanie pojazdu ciężarowego przez formularz.
-4. Pełny przepływ zlecenia: nowe → przydział → w trasie → dostarczone, wraz ze wzrostem przebiegu pojazdu.
-5. Usunięcie kierowcy wymaga potwierdzenia (anulowanie niczego nie usuwa).
-6. **Negatywny:** rozładunek przed załadunkiem nie jest wysyłany, formularz pokazuje błąd.
-7. API: 400 przy złych danych, 404 przy braku zasobu, 409 przy duplikacie tablicy.
-8. API: reguły przydziału — przekroczona ładowność (400), konflikt terminów (409), wygasła karta kierowcy (400), wyjazd bez przydziału (400).
+4. Edycja pojazdu w formularzu: zmiana marki i przebiegu, powiadomienie „Zapisano zmiany”, zmiana widoczna w API.
+5. Pełny przepływ zlecenia: nowe → przydział → w trasie → dostarczone, wraz ze wzrostem przebiegu pojazdu.
+6. Usunięcie kierowcy wymaga potwierdzenia (anulowanie niczego nie usuwa).
+7. **Negatywny:** rozładunek przed załadunkiem nie jest wysyłany, formularz pokazuje błąd.
+8. API: 400 przy złych danych, 404 przy braku zasobu, 409 przy duplikacie tablicy.
+9. API: reguły przydziału — przekroczona ładowność (400), konflikt terminów (409), wygasła karta kierowcy (400), wyjazd bez przydziału (400).
 
 ## 6. API
 

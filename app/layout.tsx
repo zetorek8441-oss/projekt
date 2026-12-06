@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Public_Sans } from "next/font/google";
 import Sidebar from "@/components/fleet/Sidebar";
+import Toaster from "@/components/fleet/Toaster";
 import "./globals.css";
 
 const publicSans = Public_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--font-public", display: "swap" });
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div className="mx-auto max-w-[1100px]">{children}</div>
           </main>
         </div>
+        <Toaster />
       </body>
     </html>
   );

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { fmtNum } from "@/lib/format";
 import { RESOURCES, VEHICLE_TYPES, validate, type Errors, type FieldDef, type ResourceKey } from "@/lib/schema";
+import { notify } from "./Toaster";
 import { Field, buttonClass, card, inputClass, primaryButtonClass } from "./primitives";
 
 type Opts = {
@@ -63,6 +64,7 @@ export default function ResourceForm({ resource, mode, id, initial }: Props) {
         return;
       }
       setState("saved");
+      notify(mode === "edit" ? "Zapisano zmiany" : "Zapisano");
       router.push(`/${res.slug}/${body.id}`);
       router.refresh();
     } catch {

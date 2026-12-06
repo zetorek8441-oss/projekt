@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { notify } from "./Toaster";
 import { ConfirmDialog, dangerButtonClass } from "./primitives";
 
 // Destructive action: always goes through a confirmation dialog.
@@ -16,6 +17,7 @@ export default function DeleteButton({ slug, id, name }: { slug: string; id: num
     setError("");
     const r = await fetch(`/api/${slug === "pojazdy" ? "vehicles" : slug === "kierowcy" ? "drivers" : "orders"}/${id}`, { method: "DELETE" });
     if (r.ok || r.status === 404) {
+      notify("Usunięto");
       router.push(`/${slug}`);
       router.refresh();
       return;
