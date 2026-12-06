@@ -7,57 +7,58 @@ Rules every UI change in this project must follow. If a rule conflicts with a re
 - Initial audit: the repo held only the course PDF. The app has since been scaffolded; Section 6 lists the real components.
 - Course constraint (PDF §4.1, §11): three frameworks from three categories (A app, B UI, C test). Planned: **Next.js (A) + Tailwind CSS with shadcn/ui (B) + Playwright (C)**. Tailwind is listed as an allowed UI framework in the PDF; shadcn/ui is built on it.
 
-## 1. Aesthetic direction: **Editorial logbook**
+## 1. Aesthetic direction: **Night dispatch console**
 
-A fleet ledger printed like a serious travel/shipping journal: warm paper, ink, one hot signal colour for things that need attention (overdue service, expired insurance, border-crossing paperwork). Typography carries the hierarchy. Not brutalist, not dashboard-chrome, not SaaS-blue.
+A dispatcher's screen on a night shift: asphalt-dark surface, hi-vis amber for everything that needs attention (unassigned orders, expiring documents, primary actions), condensed road-sign capitals for headlines. Dark, technical, high-contrast. It must not look like paper, a document or a SaaS template.
 
 ## 2. Fonts
 
-| Role    | Family            | Weights used     | Notes |
-|---------|-------------------|------------------|-------|
-| Display | **Fraunces**      | 200 (light), 800 (black) | Variable serif with optical sizes. Headlines, vehicle names, page titles. Use `font-variation-settings` `"opsz"` at large sizes. |
-| Body    | **Hanken Grotesk**| 300, 500         | Tables, forms, prose. |
-| Mono    | **Martian Mono**  | 400, 700         | Plates (registration), VINs, dates, km, litres, currency, all numeric columns. |
+| Role    | Family | Weights | Notes |
+|---------|--------|---------|-------|
+| Display | **Big Shoulders** | 200, 800 | Condensed industrial capitals (set uppercase in `.font-display`). Page titles, KPI numbers, section titles. |
+| Body    | **Barlow** | 400, 500 | Road-signage-derived grotesque. Tables, forms, prose. |
+| Mono    | **Chivo Mono** | 400, 700 | Order numbers, plates, dates, km, kg, currency, labels. |
 
-Loaded via `next/font/google`, with `display: "swap"` and only the weights listed above.
+Loaded via `next/font/google` with only the weights listed.
 
-**NEVER use:** Inter, Roboto, Open Sans, Arial, Helvetica, system-ui, `-apple-system`, `Segoe UI`, Space Grotesk, Montserrat, Poppins, Lato, DM Sans.
+**NEVER use:** Inter, Roboto, Open Sans, Arial, Helvetica, system-ui, `-apple-system`, `Segoe UI`, Space Grotesk, Montserrat, Poppins, Lato, DM Sans, Fraunces, Hanken Grotesk.
 
 ## 3. Colour (CSS variables only)
 
-Dominant: **paper**. Accent: **signal**. Text colour (`--ink`) is a shade of the dominant hue, not a new hue.
+Dominant: **night** (asphalt). Accent: **signal** (hi-vis amber). `--fg` is a near-white tinted toward the dominant hue.
 
 ```css
 :root {
-  --paper:  #EEEAE0;  /* dominant: page surface */
-  --ink:    #17181A;  /* text, rules, primary buttons */
-  --signal: #E5461B;  /* the single accent: alerts, overdue, primary CTA focus */
-  --paper-2: color-mix(in oklab, var(--paper) 92%, var(--ink)); /* subtle row/zebra */
-  --ink-2:   color-mix(in oklab, var(--ink) 62%, var(--paper));  /* secondary text */
+  --night:  #0E1215;  /* dominant: page surface */
+  --fg:     #E8ECEF;  /* text, rules, outlines */
+  --signal: #FFB300;  /* the single accent: primary actions, alerts, active states */
+  --surface: color-mix(in oklab, var(--night) 90%, var(--fg)); /* row hover */
+  --fg-2:    color-mix(in oklab, var(--fg) 58%, var(--night)); /* secondary text */
 }
 ```
 
-- Dark theme (later, optional): invert `--paper` ↔ `--ink`; keep `--signal`.
-- **Banned:** purple or indigo gradients, any gradient on white, more than one accent hue, pure `#000` or `#fff`.
-- Backgrounds may use a single layered gradient of `--paper` → `--paper-2` plus a faint ruled-line pattern (CSS `repeating-linear-gradient`, 8px rhythm). No photos, no blobs.
+Tailwind names: `bg-night`, `text-fg`, `text-fg-2`, `border-fg`, `bg-surface`, `text-signal`, `bg-signal`. Text on amber uses `text-night`. Do not use `text-base` for colour: it is Tailwind's font-size.
+
+- **Banned:** purple or indigo gradients, a second accent hue, pure `#000` / `#fff`, light/paper backgrounds.
+- Background: the amber glow and faint diagonal lane marks in `app/globals.css`. No photos, no blobs.
 
 ## 4. Spacing and type scale
 
 - **Spacing:** 8px rhythm. Allowed values: 4 (hairline only), 8, 16, 24, 32, 48, 64, 96. Nothing else.
 - **Type scale (3× jumps for display sizes):** 12 → 36 → 108 px.
-  - 12px Martian Mono, uppercase, letter-spacing 0.08em: labels, eyebrows, table headers.
-  - 16px Hanken Grotesk: body and table cells (base; sits between the 12 and 36 steps).
-  - 36px Fraunces 200 or 800: section titles and page titles.
-  - 108px Fraunces 800: landing hero only. Never inside the app shell.
-- **Weight extremes:** headlines use 200 or 800 only. No 600. Body uses 300 or 500.
+  - 12px Chivo Mono, uppercase, letter-spacing 0.08em: labels, eyebrows, table headers.
+  - 16px Barlow: body and table cells (base; sits between the 12 and 36 steps).
+  - 36px Big Shoulders 200 or 800: section titles and page titles.
+  - 108px Big Shoulders 800: landing hero only. Never inside the app shell.
+- **Weight extremes:** headlines use 200 or 800 only. No 600. Body uses 400 or 500.
 - **Line heights:** display 0.95; body 1.5; mono 1.4.
 
 Note: a strict 3× step between body (16) and display (36) does not hold; body is kept at the base size so tables stay readable. Confirm if you want body at 12 instead.
 
 ## 5. Layout and density
 
-- **Hierarchy comes from type and space, not boxes.** Use a 1px `--ink` rule above section titles, not a bordered card around every item.
-- **Table rows:** 48px high, 16px body, 12px mono numerics, hairline `--paper-2` dividers, no zebra striping on more than 20 rows.
+- **Hierarchy comes from type and space, not boxes.** Use a 1px `--fg` rule above section titles, not a bordered card around every item.
+- **Table rows:** 48px high, 16px body, 12px mono numerics, hairline `--fg`/15 dividers, no zebra striping on more than 20 rows.
 - **Left nav** (≥1024px) with section labels in 12px mono; collapses to a top bar with a sheet on mobile.
 - **Max content width:** 1200px. Forms: 640px.
 - **Mobile:** tables reflow into stacked key/value rows under 640px. Tap targets ≥44px.

@@ -133,7 +133,7 @@ export default function ResourceForm({ resource, mode, id, initial }: Props) {
   return (
     <form onSubmit={onSubmit} noValidate aria-label={`Formularz: ${res.singular}`} className="max-w-[760px] space-y-10">
       {groups.map((g) => (
-        <fieldset key={g} className="border-t border-ink pt-4">
+        <fieldset key={g} className="border-t border-fg pt-4">
           <legend className="pr-4 font-display text-2xl font-extrabold">{g}</legend>
           <div className="mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {fields.filter((f) => f.group === g).map((f) => (
@@ -149,12 +149,12 @@ export default function ResourceForm({ resource, mode, id, initial }: Props) {
 
       {formError ? <p role="alert" className="border-l-2 border-signal pl-4 font-body text-signal">{formError}</p> : null}
 
-      <div className="flex flex-wrap items-center gap-4 border-t border-ink pt-6">
+      <div className="flex flex-wrap items-center gap-4 border-t border-fg pt-6">
         <button type="submit" disabled={busy} className={primaryButtonClass}>
           {busy ? "Zapisywanie…" : mode === "edit" ? "Zapisz zmiany" : "Zapisz"}
         </button>
         <button type="button" onClick={() => router.back()} className={buttonClass}>Anuluj</button>
-        <span aria-live="polite" className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-2">{state === "saved" ? "Zapisano" : ""}</span>
+        <span aria-live="polite" className="font-mono text-[12px] uppercase tracking-[0.08em] text-fg-2">{state === "saved" ? "Zapisano" : ""}</span>
       </div>
     </form>
   );

@@ -18,11 +18,11 @@ const route = (o: Row) => `${o.loadPlace} (${o.loadCountry}) → ${o.unloadPlace
 
 function OrderRow({ o, cta }: { o: Row; cta?: string }) {
   return (
-    <li className="border-b border-ink/15">
+    <li className="border-b border-fg/15">
       <Link href={`/zlecenia/${o.id}`} className="flex min-h-14 items-center justify-between gap-4 py-2 hover:text-signal">
         <span className="min-w-0">
           <span className="block truncate">{route(o)}</span>
-          <span className="block truncate font-mono text-[12px] text-ink-2">
+          <span className="block truncate font-mono text-[12px] text-fg-2">
             {String(o.orderNo)} · {String(o.client)} · {fmtShort(String(o.loadDate))} → {fmtShort(String(o.unloadDate))}
             {o.vehiclePlate ? ` · ${o.vehiclePlate} / ${o.driverName}` : ""}
           </span>
@@ -36,9 +36,9 @@ function OrderRow({ o, cta }: { o: Row; cta?: string }) {
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section className="mt-12">
-      <h2 className="flex items-baseline gap-3 border-t-2 border-ink pt-3 font-display text-3xl font-extrabold leading-none">
+      <h2 className="flex items-baseline gap-3 border-t-2 border-fg pt-3 font-display text-3xl font-extrabold leading-none">
         {title}
-        {count !== undefined ? <span className="font-mono text-base font-normal text-ink-2">{count}</span> : null}
+        {count !== undefined ? <span className="font-mono text-base font-normal text-fg-2">{count}</span> : null}
       </h2>
       <div className="mt-2">{children}</div>
     </section>
@@ -67,12 +67,12 @@ async function Dashboard() {
         <Link href="/zlecenia/nowy" className={primaryButtonClass}>+ Nowe zlecenie</Link>
       </header>
 
-      <dl className="mt-10 grid border-y border-ink sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-10 grid border-y border-fg sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((k, i) => (
-          <Link key={k.label} href={k.href} className="rise block border-ink/30 px-0 py-5 hover:bg-paper-2 sm:px-5 lg:border-l lg:first:border-l-0" style={{ ["--i" as string]: i }}>
+          <Link key={k.label} href={k.href} className="rise block border-fg/30 px-0 py-5 hover:bg-surface sm:px-5 lg:border-l lg:first:border-l-0" style={{ ["--i" as string]: i }}>
             <dt className={eyebrow}>{k.label}</dt>
             <dd className={`mt-2 break-words font-display text-[36px] font-extrabold leading-none ${k.alert ? "text-signal" : ""}`}>{k.value}</dd>
-            <dd className="mt-2 text-sm text-ink-2">{k.note}</dd>
+            <dd className="mt-2 text-sm text-fg-2">{k.note}</dd>
           </Link>
         ))}
       </dl>
@@ -80,24 +80,24 @@ async function Dashboard() {
       <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
           <Section title="Do przydzielenia" count={s.counts.nowe}>
-            {s.unassigned.length === 0 ? <p className="py-6 text-ink-2">Wszystkie zlecenia mają pojazd i kierowcę.</p> : <ul>{s.unassigned.map((o) => <OrderRow key={String(o.id)} o={o} cta="Przydziel →" />)}</ul>}
+            {s.unassigned.length === 0 ? <p className="py-6 text-fg-2">Wszystkie zlecenia mają pojazd i kierowcę.</p> : <ul>{s.unassigned.map((o) => <OrderRow key={String(o.id)} o={o} cta="Przydziel →" />)}</ul>}
           </Section>
           <Section title="W trasie" count={s.counts.w_trasie}>
-            {s.onRoad.length === 0 ? <p className="py-6 text-ink-2">Żaden zestaw nie jest teraz w trasie.</p> : <ul>{s.onRoad.map((o) => <OrderRow key={String(o.id)} o={o} />)}</ul>}
+            {s.onRoad.length === 0 ? <p className="py-6 text-fg-2">Żaden zestaw nie jest teraz w trasie.</p> : <ul>{s.onRoad.map((o) => <OrderRow key={String(o.id)} o={o} />)}</ul>}
           </Section>
           <Section title="Najbliższe wyjazdy" count={s.counts.przydzielone}>
-            {s.upcoming.length === 0 ? <p className="py-6 text-ink-2">Brak przydzielonych zleceń czekających na wyjazd.</p> : <ul>{s.upcoming.map((o) => <OrderRow key={String(o.id)} o={o} />)}</ul>}
+            {s.upcoming.length === 0 ? <p className="py-6 text-fg-2">Brak przydzielonych zleceń czekających na wyjazd.</p> : <ul>{s.upcoming.map((o) => <OrderRow key={String(o.id)} o={o} />)}</ul>}
           </Section>
         </div>
 
         <aside>
           <Section title="Dokumenty" count={s.alerts.length}>
             {s.alerts.length === 0 ? (
-              <p className="py-6 text-ink-2">Żaden dokument nie wygasa w ciągu 30 dni.</p>
+              <p className="py-6 text-fg-2">Żaden dokument nie wygasa w ciągu 30 dni.</p>
             ) : (
               <ul>
                 {s.alerts.map((a) => (
-                  <li key={`${a.href}${a.doc}`} className="border-b border-ink/15">
+                  <li key={`${a.href}${a.doc}`} className="border-b border-fg/15">
                     <Link href={a.href} className="block py-3 hover:text-signal">
                       <span className="flex items-baseline justify-between gap-3">
                         <span className="truncate">{a.name}</span>
@@ -105,7 +105,7 @@ async function Dashboard() {
                           {a.days < 0 ? `po terminie ${-a.days} dni` : `za ${a.days} dni`}
                         </span>
                       </span>
-                      <span className="block text-sm text-ink-2">{a.doc} · {a.kind}</span>
+                      <span className="block text-sm text-fg-2">{a.doc} · {a.kind}</span>
                     </Link>
                   </li>
                 ))}

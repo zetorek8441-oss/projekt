@@ -31,7 +31,7 @@ export default function StatusActions({ id, status }: { id: number; status: stri
     setBusy(false);
   }
 
-  if (status === "dostarczone") return <p className="font-body text-ink-2">Zlecenie zrealizowane i zamknięte.</p>;
+  if (status === "dostarczone") return <p className="font-body text-fg-2">Zlecenie zrealizowane i zamknięte.</p>;
 
   return (
     <div>

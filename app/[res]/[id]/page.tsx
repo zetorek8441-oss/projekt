@@ -47,9 +47,9 @@ export default async function DetailPage({ params }: { params: Promise<{ res: st
         <h1 className="break-words font-display text-[36px] font-extrabold leading-none">{title}</h1>
         <StatusBadge status={String(row.status)} />
       </div>
-      {isOrder ? <p className="mb-8 max-w-[60ch] break-words font-body text-ink-2">{String(row.client)} · {String(row.cargo)}</p> : null}
+      {isOrder ? <p className="mb-8 max-w-[60ch] break-words font-body text-fg-2">{String(row.client)} · {String(row.cargo)}</p> : null}
 
-      <div className="mb-12 flex flex-wrap items-start gap-x-8 gap-y-4 border-y border-ink py-6">
+      <div className="mb-12 flex flex-wrap items-start gap-x-8 gap-y-4 border-y border-fg py-6">
         {isOrder ? <StatusActions id={id} status={String(row.status)} /> : null}
         <div className="flex gap-4 sm:ml-auto">
           <Link href={`/${res.slug}/${id}/edytuj`} className={buttonClass}>Edytuj</Link>
@@ -60,10 +60,10 @@ export default async function DetailPage({ params }: { params: Promise<{ res: st
       <div className="grid max-w-[900px] gap-x-12 gap-y-10 md:grid-cols-2">
         {groups.map((g) => (
           <section key={g}>
-            <h2 className="border-t border-ink pt-3 font-display text-2xl font-extrabold">{g}</h2>
+            <h2 className="border-t border-fg pt-3 font-display text-2xl font-extrabold">{g}</h2>
             <dl className="mt-2">
               {res.fields.filter((f) => f.group === g && f.name !== "currency").map((f) => (
-                <div key={f.name} className="border-b border-ink/15 py-3">
+                <div key={f.name} className="border-b border-fg/15 py-3">
                   <dt className={eyebrow}>{f.label}</dt>
                   <dd className="mt-1">{value(f, row)}</dd>
                 </div>
@@ -75,7 +75,7 @@ export default async function DetailPage({ params }: { params: Promise<{ res: st
 
       {isOrder ? null : (
         <section className="mt-16">
-          <h2 className="mb-4 border-t-2 border-ink pt-3 font-display text-3xl font-extralight leading-none">Zlecenia <span className="font-extrabold">{res.key === "vehicles" ? "tego pojazdu" : "tego kierowcy"}</span></h2>
+          <h2 className="mb-4 border-t-2 border-fg pt-3 font-display text-3xl font-extralight leading-none">Zlecenia <span className="font-extrabold">{res.key === "vehicles" ? "tego pojazdu" : "tego kierowcy"}</span></h2>
           <ResourceList resource="orders" compact preset={res.key === "vehicles" ? { vehicleId: id } : { driverId: id }} />
         </section>
       )}

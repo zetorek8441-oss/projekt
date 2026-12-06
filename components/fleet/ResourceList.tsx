@@ -27,9 +27,9 @@ const VIEWS: Record<ResourceKey, { cols: Col[]; sub: (r: Row) => ReactNode; empt
       </>
     ),
     cols: [
-      { label: "Trasa", className: "hidden md:table-cell", render: (r) => <>{place(r, "load")} → {place(r, "unload")}<span className="block font-mono text-[12px] text-ink-2">{fmtNum(Number(r.distanceKm))} km · {fmtNum(Number(r.weightKg))} kg</span></> },
+      { label: "Trasa", className: "hidden md:table-cell", render: (r) => <>{place(r, "load")} → {place(r, "unload")}<span className="block font-mono text-[12px] text-fg-2">{fmtNum(Number(r.distanceKm))} km · {fmtNum(Number(r.weightKg))} kg</span></> },
       { label: "Termin", className: "hidden lg:table-cell font-mono text-sm", render: (r) => `${fmtShort(s(r.loadDate))} → ${fmtShort(s(r.unloadDate))}` },
-      { label: "Przydział", className: "hidden md:table-cell", render: (r) => r.vehiclePlate ? <>{s(r.vehiclePlate)}<span className="block text-sm text-ink-2">{s(r.driverName)}</span></> : <span className="text-signal">Nieprzydzielone</span> },
+      { label: "Przydział", className: "hidden md:table-cell", render: (r) => r.vehiclePlate ? <>{s(r.vehiclePlate)}<span className="block text-sm text-fg-2">{s(r.driverName)}</span></> : <span className="text-signal">Nieprzydzielone</span> },
       { label: "Stawka", className: "hidden lg:table-cell text-right font-mono text-sm", render: (r) => fmtMoney(Number(r.price), s(r.currency)) },
     ],
   },
@@ -101,7 +101,7 @@ export default function ResourceList({ resource, preset, compact }: Props) {
       type="button"
       aria-pressed={status === value}
       onClick={() => { setStatus(value); setPage(1); }}
-      className={`h-10 border px-3 font-mono text-[12px] uppercase tracking-[0.08em] ${status === value ? "border-ink bg-ink text-paper" : "border-ink/30 hover:border-ink"}`}
+      className={`h-10 border px-3 font-mono text-[12px] uppercase tracking-[0.08em] ${status === value ? "border-signal bg-signal font-bold text-night" : "border-fg/30 hover:border-fg"}`}
     >
       {label}
     </button>
@@ -110,7 +110,7 @@ export default function ResourceList({ resource, preset, compact }: Props) {
   return (
     <section>
       {compact ? null : (
-        <div className="space-y-4 border-b border-ink pb-6">
+        <div className="space-y-4 border-b border-fg pb-6">
           <label className="block">
             <span className={eyebrow}>Szukaj</span>
             <input className={inputClass} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={resource === "orders" ? "numer zlecenia, klient, miasto, tablica…" : resource === "vehicles" ? "tablica, marka, model…" : "nazwisko, telefon…"} />
@@ -134,7 +134,7 @@ export default function ResourceList({ resource, preset, compact }: Props) {
         <div className={loading ? "opacity-60 transition-opacity" : ""}>
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className={`border-b border-ink ${eyebrow}`}>
+              <tr className={`border-b border-fg ${eyebrow}`}>
                 <th className="py-2 font-normal">{resource === "orders" ? "Zlecenie" : resource === "vehicles" ? "Pojazd" : "Kierowca"}</th>
                 {view.cols.map((c) => <th key={c.label} className={`font-normal ${(c.className ?? "").replace(/font-mono|text-sm/g, "")}`}>{c.label}</th>)}
                 <th className="text-right font-normal">Status</th>
@@ -142,10 +142,10 @@ export default function ResourceList({ resource, preset, compact }: Props) {
             </thead>
             <tbody>
               {data.items.map((r, i) => (
-                <tr key={String(r.id)} onClick={() => router.push(`/${res.slug}/${r.id}`)} className="rise cursor-pointer border-b border-ink/15 align-middle hover:bg-paper-2" style={{ ["--i" as string]: i }}>
+                <tr key={String(r.id)} onClick={() => router.push(`/${res.slug}/${r.id}`)} className="rise cursor-pointer border-b border-fg/15 align-middle hover:bg-surface" style={{ ["--i" as string]: i }}>
                   <td className="py-3 pr-4">
                     <Link href={`/${res.slug}/${r.id}`} className="font-mono text-base font-bold hover:text-signal">{view.primary(r)}</Link>
-                    <span className="block max-w-[19ch] truncate text-sm text-ink-2 sm:max-w-[36ch]" title={s(r.client ?? "")}>{view.sub(r)}</span>
+                    <span className="block max-w-[19ch] truncate text-sm text-fg-2 sm:max-w-[36ch]" title={s(r.client ?? "")}>{view.sub(r)}</span>
                   </td>
                   {view.cols.map((c) => <td key={c.label} className={`pr-4 ${c.className ?? ""}`}>{c.render(r)}</td>)}
                   <td className="text-right"><StatusBadge status={s(r.status)} /></td>
