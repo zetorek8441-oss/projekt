@@ -35,11 +35,13 @@ test("pulpit pokazuje zlecenia do przydzielenia, trasę i alerty dokumentów", a
   await expect(page.getByRole("heading", { name: /Pulpit/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Do przydzielenia/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Dokumenty/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "+ Nowe zlecenie" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Nowe zlecenie" }).first()).toBeVisible();
 });
 
 test("lista zleceń: wyszukiwanie i filtr statusu", async ({ page }) => {
   await page.goto("/zlecenia");
+  await hydrated(page);
+  await page.getByPlaceholder(/numer zlecenia/).fill("Moravia");
   await expect(page.getByText("Moravia Steel s.r.o.").first()).toBeVisible();
   await page.getByPlaceholder(/numer zlecenia/).fill("Lyon");
   await expect(page.getByText("Eurotech Parts SA").first()).toBeVisible();

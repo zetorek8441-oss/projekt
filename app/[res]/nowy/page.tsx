@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import ResourceForm from "@/components/fleet/ResourceForm";
-import { eyebrow } from "@/components/fleet/primitives";
+import { PageHeader } from "@/components/fleet/primitives";
 import { bySlug } from "@/lib/schema";
 
 export default async function NewPage({ params }: { params: Promise<{ res: string }> }) {
@@ -8,8 +8,7 @@ export default async function NewPage({ params }: { params: Promise<{ res: strin
   if (!res) notFound();
   return (
     <>
-      <p className={eyebrow}>{res.plural} / nowy</p>
-      <h1 className="mb-10 mt-2 font-display text-[36px] font-extralight leading-none">{res.newLabel}</h1>
+      <PageHeader eyebrow={`${res.plural} / nowy`} title={res.newLabel} />
       <ResourceForm resource={res.key} mode="create" />
     </>
   );

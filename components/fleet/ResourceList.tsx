@@ -1,68 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { fmtMoney, fmtNum, fmtShort } from "@/lib/format";
 import { RESOURCES, VEHICLE_TYPES, type ResourceKey } from "@/lib/schema";
-import { EmptyState, ErrorState, Expiry, SkeletonRows, StatusBadge, buttonClass, eyebrow, inputClass } from "./primitives";
+import { Icon, type IconName } from "./icons";
+import { EmptyState, ErrorState, Expiry, RowCard, SkeletonRows, StatusBadge, buttonClass, inputClass, statusTone, type Tone } from "./primitives";
 
 type Row = Record<string, string | number | null>;
 type Resp = { items: Row[]; total: number; page: number; pages: number };
-type Col = { label: string; render: (r: Row) => ReactNode; className?: string };
 
 const s = (v: unknown) => String(v ?? "");
 const place = (r: Row, p: "load" | "unload") => `${s(r[`${p}Place`])} (${s(r[`${p}Country`])})`;
-const typeShort = (t: unknown) => VEHICLE_TYPES.find((o) => o.value === t)?.label ?? s(t);
+const typeLabel = (t: unknown) => VEHICLE_TYPES.find((o) => o.value === t)?.label ?? s(t);
 
-// Table layout per resource. Columns marked hidden on small screens move into the first cell.
-const VIEWS: Record<ResourceKey, { cols: Col[]; sub: (r: Row) => ReactNode; empty: string; primary: (r: Row) => ReactNode }> = {
+type View = {
+  icon: IconName;
+  empty: string;
+  title: (r: Row) => string;
+  subtitle: (r: Row) => string;
+  meta: (r: Row) => ReactNode;
+  right: (r: Row) => ReactNode;
+  rightSub: (r: Row) => ReactNode;
+};
+
+// How one row of each resource is shown. Columns that do not fit move away on small screens.
+const VIEWS: Record<ResourceKey, View> = {
   orders: {
+    icon: "route",
     empty: "Brak zleceń.",
-    primary: (r) => s(r.orderNo),
-    sub: (r) => (
-      <>
-        {s(r.client)}
-        <span className="md:hidden"> · {place(r, "load")} → {place(r, "unload")}</span>
-      </>
-    ),
-    cols: [
-      { label: "Trasa", className: "hidden md:table-cell", render: (r) => <>{place(r, "load")} → {place(r, "unload")}<span className="block font-mono text-[12px] text-fg-2">{fmtNum(Number(r.distanceKm))} km · {fmtNum(Number(r.weightKg))} kg</span></> },
-      { label: "Termin", className: "hidden lg:table-cell font-mono text-sm", render: (r) => `${fmtShort(s(r.loadDate))} → ${fmtShort(s(r.unloadDate))}` },
-      { label: "Przydział", className: "hidden md:table-cell", render: (r) => r.vehiclePlate ? <>{s(r.vehiclePlate)}<span className="block text-sm text-fg-2">{s(r.driverName)}</span></> : <span className="text-signal">Nieprzydzielone</span> },
-      { label: "Stawka", className: "hidden lg:table-cell text-right font-mono text-sm", render: (r) => fmtMoney(Number(r.price), s(r.currency)) },
-    ],
+    title: (r) => `${place(r, "load")} → ${place(r, "unload")}`,
+    subtitle: (r) => `${s(r.orderNo)} · ${s(r.client)} · ${fmtNum(Number(r.weightKg))} kg`,
+    meta: (r) =>
+      r.vehiclePlate ? (
+        <>
+          <span className="block font-medium">{s(r.vehiclePlate)}</span>
+          <span className="block text-ink-2">{s(r.driverName)}</span>
+        </>
+      ) : (
+        <span className="font-medium text-warn">Nieprzydzielone</span>
+      ),
+    right: (r) => fmtMoney(Number(r.price), s(r.currency)),
+    rightSub: (r) => `${fmtShort(s(r.loadDate))} → ${fmtShort(s(r.unloadDate))} · ${fmtNum(Number(r.distanceKm))} km`,
   },
   vehicles: {
+    icon: "truck",
     empty: "Brak pojazdów.",
-    primary: (r) => s(r.plate),
-    sub: (r) => <>{s(r.make)} {s(r.model)} · {s(r.year)}</>,
-    cols: [
-      { label: "Rodzaj", className: "hidden md:table-cell", render: (r) => typeShort(r.type) },
-      { label: "Ładowność", className: "hidden md:table-cell font-mono text-sm", render: (r) => `${fmtNum(Number(r.payloadKg))} kg` },
-      { label: "OC / AC", className: "hidden lg:table-cell", render: (r) => <Expiry date={s(r.insuranceUntil)} /> },
-      { label: "Badanie", className: "hidden lg:table-cell", render: (r) => <Expiry date={s(r.inspectionUntil)} /> },
-    ],
+    title: (r) => s(r.plate),
+    subtitle: (r) => `${s(r.make)} ${s(r.model)} · ${s(r.year)} · ${typeLabel(r.type)}`,
+    meta: (r) => (
+      <>
+        <span className="block font-medium">{fmtNum(Number(r.payloadKg))} kg</span>
+        <span className="block text-ink-2">EURO {s(r.euroNorm)} · {fmtNum(Number(r.mileage))} km</span>
+      </>
+    ),
+    right: (r) => <Expiry date={s(r.insuranceUntil)} />,
+    rightSub: (r) => <>OC/AC · badanie: <Expiry date={s(r.inspectionUntil)} /></>,
   },
   drivers: {
+    icon: "users",
     empty: "Brak kierowców.",
-    primary: (r) => s(r.name),
-    sub: (r) => <span className="font-mono text-sm">{s(r.phone)}</span>,
-    cols: [
-      { label: "ADR", className: "hidden md:table-cell", render: (r) => (r.adr === "tak" ? "ADR" : "—") },
-      { label: "Prawo jazdy", className: "hidden lg:table-cell", render: (r) => <Expiry date={s(r.licenseUntil)} /> },
-      { label: "Karta kierowcy", className: "hidden lg:table-cell", render: (r) => <Expiry date={s(r.cardUntil)} /> },
-      { label: "Kod 95", className: "hidden lg:table-cell", render: (r) => <Expiry date={s(r.qualUntil)} /> },
-    ],
+    title: (r) => s(r.name),
+    subtitle: (r) => `${s(r.phone)}${r.adr === "tak" ? " · ADR" : ""}`,
+    meta: (r) => (
+      <>
+        <span className="block text-ink-2">Karta kierowcy</span>
+        <Expiry date={s(r.cardUntil)} />
+      </>
+    ),
+    right: (r) => <Expiry date={s(r.licenseUntil)} />,
+    rightSub: () => "prawo jazdy C+E",
   },
 };
+
+const TILE_BY_STATUS: Record<string, Tone> = { w_trasie: "ok", nowe: "warn", serwis: "warn", urlop: "warn" };
 
 type Props = { resource: ResourceKey; preset?: { vehicleId?: number; driverId?: number }; compact?: boolean };
 
 export default function ResourceList({ resource, preset, compact }: Props) {
   const res = RESOURCES[resource];
   const view = VIEWS[resource];
-  const router = useRouter();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
@@ -101,7 +118,7 @@ export default function ResourceList({ resource, preset, compact }: Props) {
       type="button"
       aria-pressed={status === value}
       onClick={() => { setStatus(value); setPage(1); }}
-      className={`h-10 border px-3 font-mono text-[12px] uppercase tracking-[0.08em] ${status === value ? "border-signal bg-signal font-bold text-night" : "border-fg/30 hover:border-fg"}`}
+      className={`h-9 rounded-full px-4 text-sm font-medium transition ${status === value ? "bg-brand text-white" : "bg-white text-ink ring-1 ring-line hover:ring-brand/40"}`}
     >
       {label}
     </button>
@@ -110,10 +127,16 @@ export default function ResourceList({ resource, preset, compact }: Props) {
   return (
     <section>
       {compact ? null : (
-        <div className="space-y-4 border-b border-fg pb-6">
-          <label className="block">
-            <span className={eyebrow}>Szukaj</span>
-            <input className={inputClass} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={resource === "orders" ? "numer zlecenia, klient, miasto, tablica…" : resource === "vehicles" ? "tablica, marka, model…" : "nazwisko, telefon…"} />
+        <div className="mb-5 space-y-3">
+          <label className="relative block">
+            <span className="sr-only">Szukaj</span>
+            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-2" />
+            <input
+              className={`${inputClass} !mt-0 h-11 pl-10`}
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setPage(1); }}
+              placeholder={resource === "orders" ? "Szukaj: numer zlecenia, klient, miasto, tablica…" : resource === "vehicles" ? "Szukaj: tablica, marka, model…" : "Szukaj: nazwisko, telefon…"}
+            />
           </label>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filtr statusu">
             {chip("", "Wszystkie")}
@@ -126,41 +149,43 @@ export default function ResourceList({ resource, preset, compact }: Props) {
       {error ? <ErrorState message={error} onRetry={load} /> : null}
       {data && !error && data.items.length === 0 ? (
         <EmptyState title={q || status ? "Nic nie pasuje do filtrów." : view.empty}>
-          {q || status ? <button className="underline decoration-signal underline-offset-4" onClick={() => { setQ(""); setStatus(""); }}>Wyczyść filtry</button> : <Link href={`/${res.slug}/nowy`} className="underline decoration-signal underline-offset-4">{res.newLabel}</Link>}
+          {q || status ? (
+            <button className="font-medium text-brand hover:underline" onClick={() => { setQ(""); setStatus(""); }}>Wyczyść filtry</button>
+          ) : (
+            <Link href={`/${res.slug}/nowy`} className="font-medium text-brand hover:underline">{res.newLabel}</Link>
+          )}
         </EmptyState>
       ) : null}
 
       {data && !error && data.items.length > 0 ? (
         <div className={loading ? "opacity-60 transition-opacity" : ""}>
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className={`border-b border-fg ${eyebrow}`}>
-                <th className="py-2 font-normal">{resource === "orders" ? "Zlecenie" : resource === "vehicles" ? "Pojazd" : "Kierowca"}</th>
-                {view.cols.map((c) => <th key={c.label} className={`font-normal ${(c.className ?? "").replace(/font-mono|text-sm/g, "")}`}>{c.label}</th>)}
-                <th className="text-right font-normal">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((r, i) => (
-                <tr key={String(r.id)} onClick={() => router.push(`/${res.slug}/${r.id}`)} className="rise cursor-pointer border-b border-fg/15 align-middle hover:bg-surface" style={{ ["--i" as string]: i }}>
-                  <td className="py-3 pr-4">
-                    <Link href={`/${res.slug}/${r.id}`} className="font-mono text-base font-bold hover:text-signal">{view.primary(r)}</Link>
-                    <span className="block max-w-[19ch] truncate text-sm text-fg-2 sm:max-w-[36ch]" title={s(r.client ?? "")}>{view.sub(r)}</span>
-                  </td>
-                  {view.cols.map((c) => <td key={c.label} className={`pr-4 ${c.className ?? ""}`}>{c.render(r)}</td>)}
-                  <td className="text-right"><StatusBadge status={s(r.status)} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="space-y-3">
+            {data.items.map((r, i) => (
+              <li key={String(r.id)}>
+                <RowCard
+                  href={`/${res.slug}/${r.id}`}
+                  index={i}
+                  icon={view.icon}
+                  tone={TILE_BY_STATUS[s(r.status)] ?? (statusTone(s(r.status)) === "mute" ? "mute" : "info")}
+                  title={view.title(r)}
+                  titleText={view.title(r)}
+                  subtitle={view.subtitle(r)}
+                  meta={view.meta(r)}
+                  right={view.right(r)}
+                  rightSub={view.rightSub(r)}
+                  pill={<StatusBadge status={s(r.status)} />}
+                />
+              </li>
+            ))}
+          </ul>
           {data.pages > 1 ? (
-            <div className="mt-6 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em]">
+            <div className="mt-5 flex items-center justify-between text-sm">
               <button type="button" className={buttonClass} disabled={data.page <= 1} onClick={() => setPage((p) => p - 1)}>← Wstecz</button>
-              <span>Strona {data.page}/{data.pages} · {data.total}</span>
+              <span className="text-ink-2">Strona {data.page} z {data.pages} · {data.total} pozycji</span>
               <button type="button" className={buttonClass} disabled={data.page >= data.pages} onClick={() => setPage((p) => p + 1)}>Dalej →</button>
             </div>
           ) : (
-            <p className={`mt-4 ${eyebrow}`}>{data.total} pozycji</p>
+            <p className="mt-4 text-sm text-ink-2">{data.total} pozycji</p>
           )}
         </div>
       ) : null}

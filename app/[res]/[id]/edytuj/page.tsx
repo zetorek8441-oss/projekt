@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import ResourceForm from "@/components/fleet/ResourceForm";
-import { eyebrow } from "@/components/fleet/primitives";
+import { PageHeader } from "@/components/fleet/primitives";
 import { repos } from "@/lib/repos";
 import { bySlug } from "@/lib/schema";
 
@@ -13,8 +13,7 @@ export default async function EditPage({ params }: { params: Promise<{ res: stri
   const title = String(row.orderNo ?? row.plate ?? row.name);
   return (
     <>
-      <p className={eyebrow}>{res.plural} / {title} / edycja</p>
-      <h1 className="mb-10 mt-2 font-display text-[36px] font-extralight leading-none">Edytuj <span className="font-extrabold">{title}</span></h1>
+      <PageHeader eyebrow={`${res.plural} / ${title} / edycja`} title={`Edytuj ${title}`} />
       <ResourceForm resource={res.key} mode="edit" id={id} initial={row} />
     </>
   );

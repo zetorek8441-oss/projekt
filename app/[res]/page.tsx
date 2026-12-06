@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Icon } from "@/components/fleet/icons";
 import ResourceList from "@/components/fleet/ResourceList";
-import { eyebrow, primaryButtonClass } from "@/components/fleet/primitives";
+import { PageHeader, primaryButtonClass } from "@/components/fleet/primitives";
 import { bySlug } from "@/lib/schema";
 
 const SUBTITLE = { zlecenia: "Wszystkie transporty", pojazdy: "Tabor", kierowcy: "Załoga" } as const;
@@ -11,13 +12,11 @@ export default async function ListPage({ params }: { params: Promise<{ res: stri
   if (!res) notFound();
   return (
     <>
-      <header className="mb-10 flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p className={eyebrow}>{SUBTITLE[res.slug]}</p>
-          <h1 className="mt-2 font-display text-[36px] font-extrabold leading-none">{res.plural}</h1>
-        </div>
-        <Link href={`/${res.slug}/nowy`} className={primaryButtonClass}>+ {res.newLabel}</Link>
-      </header>
+      <PageHeader eyebrow={SUBTITLE[res.slug]} title={res.plural}>
+        <Link href={`/${res.slug}/nowy`} className={primaryButtonClass}>
+          <Icon name="plus" className="h-4 w-4" /> {res.newLabel}
+        </Link>
+      </PageHeader>
       <ResourceList resource={res.key} />
     </>
   );

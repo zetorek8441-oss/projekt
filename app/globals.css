@@ -1,59 +1,60 @@
 @import "tailwindcss";
 
-/* Design tokens from DESIGN.md. One dominant (base = night asphalt) + one accent (signal = hi-vis amber). */
-:root {
-  --night: #0e1215;
-  --fg: #e8ecef;
-  --signal: #ffb300;
-  --surface: color-mix(in oklab, var(--night) 90%, var(--fg));
-  --fg-2: color-mix(in oklab, var(--fg) 58%, var(--night));
+/* Design tokens (see DESIGN.md). Light work surface, navy sidebar, one blue accent.
+   Red / amber / green are status colours only. */
+@theme {
+  --color-page: #eef1f5;
+  --color-card: #ffffff;
+  --color-line: #e3e8ef;
+  --color-ink: #18222f;
+  --color-ink-2: #66727f;
+
+  --color-nav: #0d1829;
+  --color-nav-hover: #16253b;
+  --color-nav-text: #aab7c8;
+
+  --color-brand: #2563eb;
+  --color-brand-dark: #1d4ed8;
+  --color-brand-bg: #e2ebfd;
+
+  --color-danger: #c8202f;
+  --color-danger-bg: #fde7e9;
+  --color-warn: #8a5a00;
+  --color-warn-bg: #fdf1cc;
+  --color-ok: #17713c;
+  --color-ok-bg: #dcf4e4;
+  --color-mute: #4b5766;
+  --color-mute-bg: #e8ecf1;
 }
 
 @theme inline {
-  --color-night: var(--night);
-  --color-surface: var(--surface);
-  --color-fg: var(--fg);
-  --color-fg-2: var(--fg-2);
-  --color-signal: var(--signal);
-  --font-display: var(--font-shoulders);
-  --font-body: var(--font-barlow);
-  --font-mono: var(--font-chivo);
+  --font-sans: var(--font-public), ui-sans-serif, sans-serif;
 }
 
 body {
-  background-color: var(--night);
-  color: var(--fg);
-  font-family: var(--font-barlow), sans-serif;
-  font-weight: 400;
+  background-color: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-public), sans-serif;
+  font-size: 15px;
   line-height: 1.5;
-  /* Night road: amber glow from the horizon plus faint lane-marking diagonals. */
-  background-image:
-    radial-gradient(900px 480px at 100% -8%, color-mix(in oklab, var(--signal) 13%, transparent), transparent 70%),
-    repeating-linear-gradient(135deg, transparent 0 22px, color-mix(in oklab, var(--fg) 2.5%, transparent) 22px 24px);
-  background-attachment: fixed;
-}
-
-.font-display {
-  font-family: var(--font-shoulders), sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 .skeleton {
-  background: color-mix(in oklab, var(--fg) 10%, var(--night));
+  background: #dfe5ec;
   animation: pulse 1.2s ease-in-out infinite;
 }
 
 @keyframes pulse {
-  50% { opacity: 0.45; }
+  50% { opacity: 0.5; }
 }
 
-/* One well-orchestrated page load: staggered reveal. */
+/* One staggered reveal on page load. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-.rise { animation: rise 0.5s ease both; animation-delay: calc(var(--i, 0) * 60ms); }
+.rise { animation: rise 0.4s ease both; animation-delay: calc(var(--i, 0) * 45ms); }
 
 @media (prefers-reduced-motion: reduce) {
   .rise, .skeleton { animation: none; }

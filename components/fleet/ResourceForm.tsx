@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { fmtNum } from "@/lib/format";
 import { RESOURCES, VEHICLE_TYPES, validate, type Errors, type FieldDef, type ResourceKey } from "@/lib/schema";
-import { Field, buttonClass, inputClass, primaryButtonClass } from "./primitives";
+import { Field, buttonClass, card, inputClass, primaryButtonClass } from "./primitives";
 
 type Opts = {
   vehicles: { id: number; plate: string; type: string; make: string; model: string; payloadKg: number }[];
@@ -82,7 +82,7 @@ export default function ResourceForm({ resource, mode, id, initial }: Props) {
       "aria-invalid": errorFor(f.name) ? (true as const) : undefined,
       onBlur: () => setTouched((t) => ({ ...t, [f.name]: true })),
     };
-    const cls = `${inputClass} ${f.mono ? "font-mono" : ""}`;
+    const cls = inputClass;
     const change = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => set(f.name, e.target.value);
 
     if (f.kind === "select")
@@ -131,11 +131,12 @@ export default function ResourceForm({ resource, mode, id, initial }: Props) {
   const groups = [...new Set(fields.map((f) => f.group))];
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label={`Formularz: ${res.singular}`} className="max-w-[760px] space-y-10">
+    <form onSubmit={onSubmit} noValidate aria-label={`Formularz: ${res.singular}`} className="max-w-[820px] space-y-5">
       {groups.map((g) => (
-        <fieldset key={g} className="border-t border-fg pt-4">
-          <legend className="pr-4 font-display text-2xl font-extrabold">{g}</legend>
-          <div className="mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+        <fieldset key={g} className={`${card} p-5 sm:p-6`}>
+          <legend className="sr-only">{g}</legend>
+          <h2 className="text-base font-bold" aria-hidden="true">{g}</h2>
+          <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
             {fields.filter((f) => f.group === g).map((f) => (
               <div key={f.name} className={f.wide ? "sm:col-span-2" : ""}>
                 <Field label={f.label + (f.required === false ? " (opcjonalnie)" : "")} error={errorFor(f.name)}>
@@ -147,14 +148,14 @@ export default function ResourceForm({ resource, mode, id, initial }: Props) {
         </fieldset>
       ))}
 
-      {formError ? <p role="alert" className="border-l-2 border-signal pl-4 font-body text-signal">{formError}</p> : null}
+      {formError ? <p role="alert" className="rounded-lg bg-danger-bg px-4 py-3 text-danger">{formError}</p> : null}
 
-      <div className="flex flex-wrap items-center gap-4 border-t border-fg pt-6">
+      <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy} className={primaryButtonClass}>
           {busy ? "Zapisywanie…" : mode === "edit" ? "Zapisz zmiany" : "Zapisz"}
         </button>
         <button type="button" onClick={() => router.back()} className={buttonClass}>Anuluj</button>
-        <span aria-live="polite" className="font-mono text-[12px] uppercase tracking-[0.08em] text-fg-2">{state === "saved" ? "Zapisano" : ""}</span>
+        <span aria-live="polite" className="text-sm font-medium text-ok">{state === "saved" ? "Zapisano" : ""}</span>
       </div>
     </form>
   );

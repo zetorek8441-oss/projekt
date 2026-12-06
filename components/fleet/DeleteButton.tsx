@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ConfirmDialog, buttonClass } from "./primitives";
+import { ConfirmDialog, dangerButtonClass } from "./primitives";
 
 // Destructive action: always goes through a confirmation dialog.
 export default function DeleteButton({ slug, id, name }: { slug: string; id: number; name: string }) {
@@ -27,7 +27,7 @@ export default function DeleteButton({ slug, id, name }: { slug: string; id: num
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`${buttonClass} hover:border-signal hover:bg-signal`}>Usuń</button>
+      <button type="button" onClick={() => setOpen(true)} className={dangerButtonClass}>Usuń</button>
       {open ? (
         <ConfirmDialog
           title={`Usunąć ${name}?`}

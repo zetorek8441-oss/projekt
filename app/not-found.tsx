@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { card, primaryButtonClass } from "@/components/fleet/primitives";
 
 export default function NotFound() {
   return (
-    <div className="border-t-2 border-signal py-12">
-      <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-fg-2">Błąd 404</p>
-      <h1 className="mt-3 font-display text-[36px] font-extrabold leading-none">Nie znaleziono strony ani rekordu.</h1>
-      <Link href="/" className="mt-8 inline-block font-mono text-[12px] uppercase tracking-[0.08em] underline decoration-signal underline-offset-8">← Wróć na pulpit</Link>
+    <div className={`${card} px-6 py-14 text-center`}>
+      <p className="text-sm font-semibold text-danger">Błąd 404</p>
+      <h1 className="mt-2 text-2xl font-bold">Nie znaleziono strony ani rekordu.</h1>
+      <Link href="/" className={`${primaryButtonClass} mt-6`}>Wróć na pulpit</Link>
     </div>
   );
 }

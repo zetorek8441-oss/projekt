@@ -31,18 +31,18 @@ export default function StatusActions({ id, status }: { id: number; status: stri
     setBusy(false);
   }
 
-  if (status === "dostarczone") return <p className="font-body text-fg-2">Zlecenie zrealizowane i zamknięte.</p>;
+  if (status === "dostarczone") return <p className="font-medium text-ok">Zlecenie zrealizowane i zamknięte.</p>;
 
   return (
     <div>
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap gap-3">
         {status === "nowe" ? <Link href={`/zlecenia/${id}/edytuj`} className={primaryButtonClass}>Przydziel pojazd i kierowcę</Link> : null}
         {status === "przydzielone" ? <button type="button" disabled={busy} onClick={() => go("w_trasie")} className={primaryButtonClass}>Wyjazd — w trasie</button> : null}
         {status === "w_trasie" ? <button type="button" disabled={busy} onClick={() => go("dostarczone")} className={primaryButtonClass}>Oznacz jako dostarczone</button> : null}
         {status === "anulowane" ? <button type="button" disabled={busy} onClick={() => go("nowe")} className={primaryButtonClass}>Otwórz ponownie</button> : null}
         {status !== "anulowane" ? <button type="button" disabled={busy} onClick={() => setConfirmCancel(true)} className={buttonClass}>Anuluj zlecenie</button> : null}
       </div>
-      {error ? <p role="alert" className="mt-4 border-l-2 border-signal pl-4 text-signal">{error}</p> : null}
+      {error ? <p role="alert" className="mt-3 rounded-lg bg-danger-bg px-4 py-3 text-danger">{error}</p> : null}
       {confirmCancel ? (
         <ConfirmDialog
           title="Anulować zlecenie?"
