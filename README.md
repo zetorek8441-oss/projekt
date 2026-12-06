@@ -1,35 +1,51 @@
-# Flota Samochodowa (międzynarodowa)
+# Flota Samochodowa — dyspozytura floty ciężarowej
 
-Aplikacja do zarządzania międzynarodową flotą pojazdów: rejestr pojazdów (tablica, VIN, kraj rejestracji, paliwo, przebieg, status, ważność OC) oraz przejazdy przypisane do pojazdu.
+Aplikacja dla spedytora i dyspozytora firmy transportowej, która jeździ po Europie. W jednym miejscu: zlecenia transportowe, ciągniki i samochody ciężarowe, kierowcy oraz terminy dokumentów. Aplikacja pilnuje reguł, które dyspozytor zwykle sprawdza z głowy.
 
 Projekt zaliczeniowy — Frameworki programowania, Informatyka I stopnia, sem. VII, rok 2026/2027.
 
 ## 1. Opis projektu
 
-- **Dla kogo:** dział floty firmy transportowej / logistycznej, który obsługuje pojazdy zarejestrowane w różnych krajach UE.
-- **Problem:** brak jednego miejsca z aktualnym stanem pojazdów, przebiegiem, terminem OC i historią przejazdów (np. Warszawa → Berlin).
-- **Główne funkcje:**
-  - lista pojazdów z wyszukiwaniem (tablica, VIN, marka, model), filtrem statusu i stronicowaniem,
-  - pełny CRUD pojazdu z walidacją po stronie formularza i serwera,
-  - strona szczegółów `/pojazdy/[id]` z listą przejazdów i dodawaniem nowego przejazdu,
-  - potwierdzenie przed usunięciem pojazdu (usunięcie kasuje też jego przejazdy).
+- **Dla kogo:** spedytor / dyspozytor małej lub średniej firmy transportowej (transport drogowy FTL, kraje UE).
+- **Problem:** zlecenia, tabor i kierowcy żyją w arkuszach i mailach. Łatwo przydzielić zajęty zestaw, przeładować pojazd albo wysłać kierowcę z wygasłą kartą.
+- **Zasoby (CRUD):** zlecenia, pojazdy, kierowcy.
+
+### Najważniejsze funkcje
+
+| Funkcja | Co robi |
+|---|---|
+| **Pulpit dyspozytora** | Zlecenia do przydzielenia, zestawy w trasie, najbliższe wyjazdy, liczba wolnych pojazdów i kierowców, przychód z 30 dni, lista dokumentów wygasających w 30 dni. |
+| **Zlecenia** | Klient, ładunek (masa, palety), załadunek i rozładunek (miejsce, kraj, data), dystans, stawka w EUR lub PLN, uwagi. Numer `ZL/rok/0001` nadawany automatycznie. |
+| **Przydział jednym formularzem** | Lista pojazdów pokazuje ładowność i blokuje te, które są za małe dla ładunku. Po wybraniu pojazdu i kierowcy status zmienia się na „Przydzielone”. |
+| **Przepływ statusu jednym kliknięciem** | Nowe → Przydzielone → W trasie → Dostarczone, plus Anuluj / Otwórz ponownie. |
+| **Kontrola reguł (serwer)** | Odrzuca: ładunek cięższy niż ładowność, pojazd w serwisie, kierowcę na urlopie, nakładające się terminy tego samego pojazdu lub kierowcy (409), dokumenty wygasające przed końcem zlecenia (OC/AC, badanie techniczne, prawo jazdy, karta kierowcy, kod 95). |
+| **Przebieg liczy się sam** | Po oznaczeniu zlecenia jako dostarczone dystans dolicza się do przebiegu pojazdu. |
+| **Pojazdy i kierowcy** | Rejestr z terminami dokumentów (kolor i licznik dni, gdy zostało ≤ 30 dni lub po terminie), wyszukiwaniem, filtrem statusu, historią zleceń. |
+| **Bezpieczne usuwanie** | Potwierdzenie w oknie dialogowym. Pojazd lub kierowca z aktywnym zleceniem nie da się usunąć. |
+
+### Zrzuty ekranu
+
+| Pulpit | Lista zleceń | Szczegóły zlecenia |
+|---|---|---|
+| ![Pulpit](docs/screenshots/pulpit.png) | ![Zlecenia](docs/screenshots/zlecenia.png) | ![Zlecenie](docs/screenshots/zlecenie-szczegoly.png) |
+
+Widok na telefonie: ![Zlecenia na telefonie](docs/screenshots/zlecenia-mobile.png)
 
 ## 2. Wykorzystane frameworki
 
 | Nazwa | Wersja | Kategoria | Rola w projekcie | Wykorzystane elementy |
 |---|---|---|---|---|
-| Next.js | 16.5.0 | A — framework aplikacji | Routing oparty na plikach, strony (App Router), Route Handlers jako API REST, renderowanie serwerowe, `notFound`, `loading.tsx`/`error.tsx`, `next/font` | `app/`, `app/api/vehicles/**/route.ts`, `next/font/google`, `next/link`, `next/navigation` |
-| Tailwind CSS | 4.3.3 | B — framework UI | Siatka, responsywność (`sm:`, `lg:`), style komponentów, tokeny kolorów i typografii z DESIGN.md (`@theme`) | `app/globals.css`, klasy utility w `components/fleet/*` |
-| Playwright | 1.65.2 | C — framework testowy | Testy end-to-end w Chromium: scenariusze CRUD, walidacja, testy API | `tests/vehicles.spec.ts`, `playwright.config.ts` |
+| Next.js | 16.5.0 | A — framework aplikacji | Routing plikowy (App Router), strony serwerowe i klienckie, Route Handlers jako API REST | `app/[res]/…` (strony dynamiczne), `app/api/**/route.ts`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `next/font`, `next/link`, `next/navigation` |
+| Tailwind CSS | 4.3.3 | B — framework UI | Siatka, responsywność, tokeny kolorów i typografii z `DESIGN.md` | `@theme` w `app/globals.css`, klasy utility, układ `lg:` / `sm:` |
+| Playwright | 1.65.2 | C — framework testowy | Testy end-to-end i testy API (`request`) w Chromium | `tests/fleet.spec.ts`, `playwright.config.ts` |
 
-Dodatkowo: `better-sqlite3` (trwały zapis danych w pliku SQLite) — biblioteka, nie framework.
+Dodatkowo `better-sqlite3` (zapis w pliku SQLite) — biblioteka, nie framework.
 
-Alternatywy (uzasadnienie wyboru): zamiast Bootstrap wybrano Tailwind, bo pozwala na własny, spójny wygląd zgodny z dokumentem `DESIGN.md`; zamiast Cypress — Playwright (wbudowany runner, testy w prawdziwym Chromium, wsparcie dla API).
+Uzasadnienie wyboru: Tailwind zamiast Bootstrap, bo pozwala zbudować własny wygląd zgodny z `DESIGN.md`. Playwright zamiast Cypress, bo ma wbudowany runner, prawdziwą przeglądarkę i testuje też API.
 
 ## 3. Wymagania
 
-- Node.js 20 lub nowszy (testowano na Node 22.14.0), npm 11.
-- Windows, macOS lub Linux.
+- Node.js 20+ (testowano na 22.14.0), npm 11.
 
 ## 4. Instalacja i uruchomienie
 
@@ -39,20 +55,20 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Aplikacja działa pod adresem http://localhost:3000/pojazdy.
+Aplikacja: http://localhost:3000. Pierwsze uruchomienie tworzy bazę i wypełnia ją przykładowymi danymi (6 pojazdów, 5 kierowców, 7 zleceń; daty liczone względem dzisiaj).
 
-Produkcyjnie:
+Wersja produkcyjna:
 
 ```powershell
 npm run build
 npm run start
 ```
 
-### Zmienne środowiskowe (`.env`)
-
-| Zmienna | Opis | Domyślnie |
+| Zmienna (`.env`) | Opis | Domyślnie |
 |---|---|---|
-| `FLOTA_DB_PATH` | Ścieżka do pliku bazy SQLite. Plik tworzy się automatycznie; przy pierwszym uruchomieniu wypełnia się przykładowymi pojazdami. | `./data/flota.db` |
+| `FLOTA_DB_PATH` | Ścieżka do pliku SQLite | `./data/flota.db` |
+
+Uwaga: wersja 2 schematu bazy zastępuje wcześniejszy schemat pojazdów osobowych. Przy pierwszym uruchomieniu stare tabele są usuwane (`PRAGMA user_version`).
 
 ## 5. Uruchomienie testów
 
@@ -61,65 +77,74 @@ npx playwright install chromium
 npm test
 ```
 
-Testy (6, Playwright, Chromium) uruchamiają aplikację na porcie 3100 z osobną bazą `data/e2e.db`:
+8 testów (Chromium, osobna baza `data/e2e.db`, port 3100):
 
-1. **Lista** — lista wyświetla pojazdy z bazy.
-2. **Dodanie** — nowy pojazd zapisuje się i otwiera jego szczegóły.
-3. **Edycja** — zmiana marki w formularzu edycji jest widoczna w szczegółach.
-4. **Usunięcie** — dialog potwierdzenia (Anuluj nic nie usuwa), po potwierdzeniu pojazd znika z listy.
-5. **Scenariusz negatywny** — niepoprawne dane (tablica `!!`, krótki VIN) pokazują komunikaty przy polach i nie są wysyłane do API.
-6. **API** — `POST` z błędnymi danymi zwraca 400 z listą błędów; nieistniejący zasób zwraca 404 (strona szczegółów pokazuje komunikat „Nie znaleziono pojazdu.”).
+1. Pulpit pokazuje zlecenia do przydzielenia i alerty dokumentów.
+2. Lista zleceń: wyszukiwanie i filtr statusu.
+3. Dodanie pojazdu ciężarowego przez formularz.
+4. Pełny przepływ zlecenia: nowe → przydział → w trasie → dostarczone, wraz ze wzrostem przebiegu pojazdu.
+5. Usunięcie kierowcy wymaga potwierdzenia (anulowanie niczego nie usuwa).
+6. **Negatywny:** rozładunek przed załadunkiem nie jest wysyłany, formularz pokazuje błąd.
+7. API: 400 przy złych danych, 404 przy braku zasobu, 409 przy duplikacie tablicy.
+8. API: reguły przydziału — przekroczona ładowność (400), konflikt terminów (409), wygasła karta kierowcy (400), wyjazd bez przydziału (400).
 
 ## 6. API
 
-Bazowy adres: `/api/vehicles`. Dane w JSON. Błędy walidacji: **400** z polem `errors` (klucz = nazwa pola). Duplikat tablicy: **409**. Nieistniejący zasób: **404**.
+Dane w JSON. Błędy mają postać `{ "error": "...", "errors": { "pole": "komunikat" } }`.
 
 | Metoda | Ścieżka | Opis | Kody |
 |---|---|---|---|
-| GET | `/api/vehicles?q=&status=&page=&limit=` | Lista z wyszukiwaniem, filtrem statusu i stronicowaniem (`limit` max 50) | 200 |
-| POST | `/api/vehicles` | Dodanie pojazdu | 201, 400, 409 |
-| GET | `/api/vehicles/:id` | Pojedynczy pojazd | 200, 404 |
-| PUT | `/api/vehicles/:id` | Pełna edycja pojazdu | 200, 400, 404, 409 |
-| DELETE | `/api/vehicles/:id` | Usunięcie pojazdu wraz z przejazdami | 204, 404 |
-| GET | `/api/vehicles/:id/trips` | Przejazdy pojazdu (od najnowszych) | 200, 404 |
-| POST | `/api/vehicles/:id/trips` | Dodanie przejazdu | 201, 400, 404 |
+| GET | `/api/orders?q=&status=&vehicleId=&driverId=&page=&limit=` | Lista zleceń z wyszukiwaniem, filtrem i stronicowaniem | 200 |
+| POST | `/api/orders` | Nowe zlecenie | 201, 400, 409 |
+| GET / PUT / DELETE | `/api/orders/:id` | Odczyt, edycja, usunięcie | 200, 204, 400, 404, 409 |
+| PATCH | `/api/orders/:id/status` | Zmiana statusu `{ "status": "w_trasie" }` | 200, 400, 404, 409 |
+| GET, POST | `/api/vehicles` | Lista (`q`, `status`, `page`, `limit`) i dodanie pojazdu | 200, 201, 400, 409 |
+| GET / PUT / DELETE | `/api/vehicles/:id` | Odczyt, edycja, usunięcie pojazdu | 200, 204, 400, 404, 409 |
+| GET, POST | `/api/drivers` | Lista i dodanie kierowcy | 200, 201, 400 |
+| GET / PUT / DELETE | `/api/drivers/:id` | Odczyt, edycja, usunięcie kierowcy | 200, 204, 400, 404, 409 |
+| GET | `/api/options` | Pojazdy sprawne i kierowcy aktywni do przydziału | 200 |
 
-Pola pojazdu: `plate` (4–8 znaków, litery i cyfry), `vin` (17 znaków, bez I/O/Q), `make`, `model`, `year` (1980–rok następny), `country` (`PL`, `DE`, `CZ`, `SK`, `AT`, `FR`, `NL`, `HU`), `fuel` (`benzyna`, `diesel`, `lpg`, `hybryda`, `elektryczny`), `mileage` (0–2 000 000), `status` (`aktywny`, `serwis`, `wycofany`), `insuranceUntil` (`RRRR-MM-DD`).
+Statusy zlecenia: `nowe`, `przydzielone`, `w_trasie`, `dostarczone`, `anulowane`. Stan pojazdu: `sprawny`, `serwis`, `wycofany`. Dostępność kierowcy: `aktywny`, `urlop`, `nieaktywny`. Zlecenie dostarczone jest zamknięte (zmiana statusu zwraca 409).
 
 Przykład — żądanie:
 
 ```http
-POST /api/vehicles
+POST /api/orders
 Content-Type: application/json
 
-{ "plate": "GD 12345", "vin": "WDB9634031L123987", "make": "Iveco", "model": "Daily",
-  "year": 2022, "country": "PL", "fuel": "diesel", "mileage": 54000,
-  "status": "aktywny", "insuranceUntil": "2028-05-01" }
+{ "client": "Eurotech Parts SA", "cargo": "Części samochodowe", "weightKg": 18400, "pallets": 24,
+  "loadPlace": "Poznań", "loadCountry": "PL", "loadDate": "2026-12-10",
+  "unloadPlace": "Lyon", "unloadCountry": "FR", "unloadDate": "2026-12-12",
+  "distanceKm": 1480, "price": 1950, "currency": "EUR", "vehicleId": 1, "driverId": 1 }
 ```
 
-Odpowiedź — `201 Created`:
+Odpowiedź `201 Created`:
 
 ```json
-{ "id": 5, "plate": "GD12345", "vin": "WDB9634031L123987", "make": "Iveco", "model": "Daily",
-  "year": 2022, "country": "PL", "fuel": "diesel", "mileage": 54000,
-  "status": "aktywny", "insuranceUntil": "2028-05-01" }
+{ "id": 8, "orderNo": "ZL/2026/0008", "status": "przydzielone", "vehicleId": 1, "driverId": 1,
+  "vehiclePlate": "PO4821K", "driverName": "Marek Zieliński", "client": "Eurotech Parts SA", "...": "..." }
 ```
 
-Przykład błędu — `POST /api/vehicles` z `{ "plate": "x" }` → `400`:
+Przykład błędu — pojazd zajęty w tym terminie, `409 Conflict`:
 
 ```json
-{ "error": "Popraw zaznaczone pola.", "errors": { "plate": "Tablica: 4–8 znaków, litery i cyfry (np. WU4821K).", "vin": "...", "...": "..." } }
+{ "error": "Konflikt terminów: wybrany zasób ma już inne zlecenie w tym czasie.",
+  "errors": { "vehicleId": "Pojazd jest zajęty: ZL/2026/0003 (07.12.2026 – 09.12.2026)." } }
 ```
 
-## 7. Bezpieczeństwo
+## 7. Struktura kodu
 
-- Walidacja danych wykonywana jest **na serwerze** (`lib/validation.ts`) przed zapisem; ta sama funkcja działa w formularzu tylko jako podpowiedź dla użytkownika.
-- Zapytania do bazy używają parametrów nazwanych (`better-sqlite3`), bez sklejania SQL z danymi wejściowymi. Fraza wyszukiwania ma usunięte znaki `%` i `_`.
-- Plik `.env` jest w `.gitignore`; w repozytorium jest tylko `.env.example` bez wartości poufnych. Baza `data/` nie trafia do repozytorium.
-- Usunięcie pojazdu wymaga potwierdzenia w oknie dialogowym.
-- Audyt zależności: `npm audit` → **found 0 vulnerabilities** (stan na 2026-12-06; także `npm audit --omit=dev`).
-- Ograniczenie: aplikacja nie ma logowania ani kontroli dostępu (element dodatkowy, nie zrealizowany).
+- `lib/schema.ts` — jedna definicja pól trzech zasobów: kolumny, walidacja, formularze, strony szczegółów.
+- `lib/orders.ts` — reguły dyspozytora (ładowność, terminy, dokumenty, konflikty, przebieg).
+- `lib/repo.ts`, `lib/repos.ts` — CRUD na SQLite; `lib/api.ts` — wspólne handlery REST.
+- `components/fleet/` — `ResourceForm`, `ResourceList`, `StatusActions`, `DeleteButton`, `primitives`.
+- `DESIGN.md` — reguły wyglądu (kierunek „editorial logbook”, fonty, kolory).
 
-## 8. Zrzuty ekranu
+## 8. Bezpieczeństwo
 
-Do uzupełnienia przed oddaniem: 2–3 zrzuty (w tym widok mobilny) w `docs/screenshots/`.
+- Walidacja po stronie **serwera** (`validate` w `lib/schema.ts`) przed każdym zapisem. W formularzu ta sama funkcja daje tylko podpowiedzi.
+- Zapytania SQL tylko z parametrami nazwanymi. Nazwy kolumn pochodzą ze schematu w kodzie, nie od użytkownika. Frazy wyszukiwania mają usunięte znaki `%` i `_`.
+- `.env` w `.gitignore`, w repozytorium tylko `.env.example`. Katalog `data/` poza repozytorium.
+- Usuwanie wymaga potwierdzenia, a zasoby z aktywnymi zleceniami są chronione.
+- Audyt zależności: `npm audit` → **found 0 vulnerabilities** (2026-12-06).
+- Ograniczenie: brak logowania i ról (element dodatkowy, niezrealizowany). Aplikacja jest przeznaczona do zaufanej sieci firmy.
