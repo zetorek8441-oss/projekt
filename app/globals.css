@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
+/* Design tokens from DESIGN.md. One dominant (paper) + one accent (signal). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #eeeae0;
+  --ink: #17181a;
+  --signal: #e5461b;
+  --paper-2: color-mix(in oklab, var(--paper) 92%, var(--ink));
+  --ink-2: color-mix(in oklab, var(--ink) 62%, var(--paper));
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-signal: var(--signal);
+  --font-display: var(--font-fraunces);
+  --font-body: var(--font-hanken);
+  --font-mono: var(--font-martian);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-hanken), sans-serif;
+  font-weight: 300;
+  line-height: 1.5;
+  /* Faint ruled paper, 8px rhythm. */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 47px,
+    color-mix(in oklab, var(--ink) 7%, transparent) 47px 48px
+  );
+}
+
+.font-display {
+  font-family: var(--font-fraunces), serif;
+  font-variation-settings: "opsz" 144;
+}
+
+.skeleton {
+  background: color-mix(in oklab, var(--ink) 10%, var(--paper));
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.45; }
+}
+
+/* One well-orchestrated page load: staggered reveal. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.5s ease both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .skeleton { animation: none; }
 }
